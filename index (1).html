@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Колядковий адвент-календар</title>
+<style>
+:root{
+  --bg1:#14264f; --bg2:#2b1b5a; --gold:#ffd54a; --red:#d6403f; --green:#2e9e5b;
+  --card:#fff8e8; --ink:#2a2140;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{
+  font-family:"Trebuchet MS",Verdana,system-ui,sans-serif;
+  color:#fff; min-height:100vh;
+  background:radial-gradient(circle at 20% 0%,#3a3a8c 0,transparent 45%),linear-gradient(160deg,var(--bg1),var(--bg2));
+  padding:12px 12px 40px;
+}
+.snow{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.snow i{position:absolute;top:-10px;color:#fff;opacity:.7;animation:fall linear infinite;font-style:normal}
+@keyframes fall{to{transform:translateY(105vh) rotate(180deg)}}
+header,main,footer{position:relative;z-index:1;max-width:760px;margin:0 auto}
+h1{font-size:clamp(22px,6vw,34px);margin:6px 0 2px;text-align:center;color:#fff;text-shadow:0 2px 0 #0006}
+.sub{text-align:center;margin:0 0 12px;opacity:.9;font-size:15px}
+.bar{display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.counter{background:#0004;border:2px solid var(--gold);border-radius:30px;padding:8px 16px;font-weight:bold;font-size:18px}
+.counter b{color:var(--gold)}
+.btn{font:inherit;border:0;border-radius:30px;padding:10px 16px;font-weight:bold;cursor:pointer;
+  background:var(--gold);color:#4a3200;box-shadow:0 3px 0 #b88a00;min-height:44px}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #b88a00}
+.btn.teacher{background:#fff;color:#2a2140;box-shadow:0 3px 0 #b9b9c9}
+.btn.teacher.on{background:#7fe0a5;box-shadow:0 3px 0 #2e9e5b;color:#0b3d20}
+.btn.ghost{background:#ffffff22;color:#fff;box-shadow:none;border:2px solid #fff6}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px 10px;padding-top:12px}
+@media(min-width:560px){.grid{grid-template-columns:repeat(6,1fr);gap:22px 12px}}
+.win{--c:#d6403f;--c2:#a82b3a;--r:var(--gold);
+  position:relative;aspect-ratio:1/1;border:0;border-radius:10px;font:inherit;cursor:pointer;padding:0;
+  display:flex;align-items:center;justify-content:center;
+  background:
+    linear-gradient(90deg,transparent 40%,var(--r) 40%,var(--r) 60%,transparent 60%),
+    linear-gradient(0deg,transparent 40%,var(--r) 40%,var(--r) 60%,transparent 60%),
+    linear-gradient(145deg,var(--c),var(--c2));
+  box-shadow:0 4px 0 rgba(0,0,0,.35),inset 0 0 0 3px #ffffff33;
+  transition:transform .15s;
+}
+.win::before{content:"🎀";position:absolute;top:-15px;left:50%;transform:translateX(-50%);font-size:26px;line-height:1}
+.win:nth-child(3n+2){--c:#2e9e5b;--c2:#1e6e40;--r:#fff}
+.win:nth-child(3n){--c:#3b6fd6;--c2:#2a4da0;--r:#ffd54a}
+.num{position:relative;z-index:1;background:#fff;color:var(--ink);border-radius:50%;min-width:1.9em;height:1.9em;
+  display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:clamp(15px,4.6vw,20px);box-shadow:0 2px 0 #0004}
+.win:active{transform:scale(.95)}
+.win.locked{filter:grayscale(.75) brightness(.7);}
+.win.locked::after{content:"🔒";position:absolute;right:4px;bottom:2px;font-size:13px;z-index:2}
+.win.today{outline:4px solid var(--gold);animation:pulse 1.4s infinite}
+@keyframes pulse{50%{outline-color:#fff;transform:scale(1.04)}}
+.win.done{--c:#fff3c0;--c2:#ffd54a;--r:#d6403f}
+.win.done::before{content:"⭐"}
+.win.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(80px);background:#fff;color:var(--ink);
+  padding:12px 18px;border-radius:14px;font-weight:bold;z-index:30;transition:transform .3s;max-width:90vw;text-align:center;box-shadow:0 6px 20px #0006}
+.toast.show{transform:translateX(-50%) translateY(0)}
+/* modal */
+.overlay{position:fixed;inset:0;background:#0009;z-index:20;display:none;align-items:center;justify-content:center;padding:12px}
+.overlay.open{display:flex}
+.modal{background:var(--card);color:var(--ink);width:100%;max-width:520px;max-height:92vh;overflow:auto;border-radius:20px;padding:18px;
+  box-shadow:0 10px 40px #000a;animation:pop .35s}
+@keyframes pop{from{transform:scale(.7);opacity:0}}
+.mhead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tag{background:var(--red);color:#fff;border-radius:20px;padding:5px 12px;font-weight:bold;font-size:14px}
+.x{border:0;background:#0001;border-radius:50%;width:40px;height:40px;font-size:20px;cursor:pointer}
+.qtext{font-size:clamp(18px,5vw,22px);line-height:1.4;margin:14px 0}
+.opts{display:grid;gap:10px}
+.opt{font:inherit;font-size:clamp(16px,4.5vw,19px);text-align:left;border:3px solid #cdbf9c;background:#fff;border-radius:14px;
+  padding:12px 14px;cursor:pointer;color:var(--ink);min-height:48px}
+.opt:active{transform:scale(.98)}
+.opt.ok{border-color:var(--green);background:#d9f6e4}
+.opt.bad{border-color:var(--red);background:#fde0e0;animation:shake .4s}
+.opt:disabled{cursor:default}
+.explain{margin-top:14px;background:#e8f1ff;border-left:6px solid #3b6fd6;border-radius:10px;padding:12px;font-size:17px;line-height:1.4;animation:pop .3s}
+.hint{color:var(--red);font-weight:bold;min-height:24px;margin-top:8px}
+.starwin{text-align:center;font-size:20px;font-weight:bold;color:#a06b00;margin-top:12px;animation:pop .4s}
+.starwin span{display:inline-block;font-size:44px;animation:spin .8s}
+@keyframes spin{from{transform:rotate(-360deg) scale(0)}}
+.big{width:100%;margin-top:8px;font-size:18px}
+/* надсилання результату вчителю */
+.send{margin-top:14px;background:#fff;border:3px dashed #cdbf9c;border-radius:14px;padding:12px;animation:pop .3s}
+.send label{display:block;font-weight:bold;font-size:16px;margin-bottom:6px}
+.send input{width:100%;font:inherit;font-size:18px;padding:10px 12px;border:3px solid #cdbf9c;border-radius:12px;color:var(--ink);background:#fffdf6}
+.send input:focus{outline:none;border-color:#3b6fd6}
+.send a.btn{display:flex;align-items:center;justify-content:center;width:100%;margin-top:10px;font-size:18px;
+  text-decoration:none;background:#3b6fd6;color:#fff;box-shadow:0 3px 0 #2a4da0}
+.send a.btn:active{box-shadow:0 1px 0 #2a4da0}
+/* gift */
+.gift{text-align:center;padding:20px 0 10px}
+.giftbox{position:relative;width:130px;height:130px;margin:30px auto 10px;cursor:pointer;animation:bounce .8s infinite alternate}
+@keyframes bounce{to{transform:translateY(-8px)}}
+.giftbox .body{position:absolute;bottom:0;left:8px;right:8px;height:80px;background:var(--red);border-radius:6px}
+.giftbox .body::before{content:"";position:absolute;left:50%;margin-left:-11px;top:0;bottom:0;width:22px;background:var(--gold)}
+.giftbox .lid{position:absolute;top:22px;left:0;right:0;height:34px;background:#e85a58;border-radius:6px;transition:transform .8s,opacity .8s;
+  transform-origin:left bottom}
+.giftbox .lid::before{content:"";position:absolute;left:50%;margin-left:-11px;top:0;bottom:0;width:22px;background:var(--gold)}
+.giftbox .lid::after{content:"🎀";position:absolute;top:-30px;left:50%;margin-left:-18px;font-size:34px}
+.giftbox.open{animation:none}
+.giftbox.open .lid{transform:translateY(-70px) rotate(-25deg);opacity:0}
+.giftbox.open .body{animation:shake .5s}
+.giftbox .glow{position:absolute;left:50%;top:40px;width:10px;height:10px;border-radius:50%;background:#fff;opacity:0;box-shadow:0 0 60px 40px var(--gold)}
+.giftbox.open .glow{opacity:1;transition:opacity .4s}
+canvas#conf{position:fixed;inset:0;pointer-events:none;z-index:40;width:100%;height:100%}
+footer{text-align:center;margin-top:20px;font-size:14px;opacity:.85}
+.tmode{display:none;background:#7fe0a5;color:#0b3d20;border-radius:12px;padding:8px 12px;text-align:center;font-weight:bold;margin-bottom:12px}
+body.teacher .tmode{display:block}
+</style>
+</head>
+<body>
+<div class="snow" id="snow"></div>
+<canvas id="conf"></canvas>
+
+<header>
+  <h1>🎄 Колядковий календар</h1>
+  <p class="sub">Щодня — нове віконце з колядками й щедрівками!</p>
+  <div class="bar">
+    <div class="counter">⭐ Зірочки: <b id="stars">0</b> / 24</div>
+    <button class="btn teacher" id="tbtn">👩‍🏫 Режим учителя</button>
+  </div>
+  <div class="tmode">Режим учителя: усі віконця відкриті</div>
+</header>
+<main><div class="grid" id="grid"></div></main>
+<footer>
+  <button class="btn ghost" id="reset">Почати спочатку</button>
+</footer>
+
+<div class="overlay" id="ov"><div class="modal" id="modal"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* =====================================================================
+   ВСІ ЗАВДАННЯ — РЕДАГУЙТЕ ТУТ. Порядок = номер віконця (1…24).
+   Типи:
+   quiz   — { type:"quiz", q:"…", options:["…","…","…"], answer:0, explain:"…" }
+            (answer — номер правильного варіанта, рахуючи з 0)
+   riddle — те саме, що quiz (загадка з варіантами відповіді)
+   tf     — { type:"tf", q:"…", answer:true|false, explain:"…" }  «Правда чи вигадка»
+   creative / move / kind — { type:"…", q:"…", btn:"Текст кнопки", explain:"…" }
+   ===================================================================== */
+const TASKS = [
+  /* 1 */ { type:"quiz", q:"Що роблять колядники?", options:["Ходять від хати до хати й співають","Збирають гриби в лісі","Цілий день сплять"], answer:0,
+          explain:"Колядники ходять по домівках, співають колядки й бажають господарям добра. За це їх пригощають." },
+  /* 2 */ { type:"riddle", q:"Вночі яскраво сяє, колядників зустрічає. На довгій палиці її несуть, з нею колядувати йдуть. Що це?", options:["Зірка","Ліхтарик","Сніжинка"], answer:0,
+          explain:"Це різдвяна зірка. Вона нагадує про зірку, що засяяла над Віфлеємом у ніч Різдва." },
+  /* 3 */ { type:"tf", q:"Колядувати можуть тільки дорослі.", answer:false,
+          explain:"Це вигадка! Колядувати завжди любили й діти. Діти ходять колядувати гуртом і співають дзвінкими голосами." },
+  /* 4 */ { type:"creative", q:"Придумай два рядки-побажання для сусідів. Наприклад: «Щоб у хаті був достаток!». Скажи їх уголос.", btn:"Я придумав(ла)!",
+          explain:"Молодець! У колядках і щедрівках завжди бажають здоров’я, щастя та добра. Ти тепер трохи колядник!" },
+  /* 5 */ { type:"move", q:"Станьте і «йдіть колядувати»: зробіть 10 кроків на місці. На кожен крок плесніть у долоні.", btn:"Ми пройшли!",
+          explain:"Колядники довго ходили від двору до двору, тож їм було чимало руху. Рух додає бадьорості!" },
+  /* 6 */ { type:"kind", q:"Скажи сьогодні комусь із рідних тепле побажання, як це роблять колядники.", btn:"Я сказав(ла)!",
+          explain:"Добре слово — як маленький подарунок. Колядки якраз і створені, щоб дарувати людям радість." },
+  /* 7 */ { type:"quiz", q:"Що бажають господарям у колядках і щедрівках?", options:["Здоров’я, щастя й достатку","Поганої погоди","Багато хатньої роботи"], answer:0,
+          explain:"У колядках і щедрівках господарям бажають добра, мирного життя, гарного врожаю та гостей у домі." },
+  /* 8 */ { type:"riddle", q:"З пшениці та меду, з маком, на Святий вечір її їдять. Без неї свято не святкують. Що це?", options:["Кутя","Борщ","Вареники"], answer:0,
+          explain:"Це кутя — головна страва Святого вечора. Її готують із пшениці, маку та меду." },
+  /* 9 */ { type:"tf", q:"Українську щедрівку «Щедрик» у світі знають під назвою «Carol of the Bells».", answer:true,
+          explain:"Правда! Мелодію «Щедрика» написав Микола Леонтович. Її співають у багатьох країнах світу." },
+  /* 10 */ { type:"creative", q:"Намалюй на аркуші різдвяну зірку або дзвіночок. Прикрась її візерунками.", btn:"Намалював(ла)!",
+          explain:"Чудово! Зірка й дзвіночок — це справжні символи зимових свят. Покажи малюнок рідним." },
+  /* 11 */ { type:"move", q:"Станьте «зіркою»: ноги нарізно, руки в боки догори. Тримайте пози 5 секунд і повторіть 3 рази.", btn:"Ми засяяли!",
+          explain:"Зірка має багато променів, і ти її зобразив(ла) своїм тілом. Така розминка розвиває рівновагу." },
+  /* 12 */ { type:"kind", q:"Зателефонуй бабусі чи дідусеві й побажай їм гарного дня. Або надішли привітання.", btn:"Я привітав(ла)!",
+          explain:"Колядники приходили вітати людей. Ти зробив(ла) так само, і комусь стало тепліше на серці." },
+  /* 13 */ { type:"quiz", q:"Скільки страв кладуть на стіл на Святий вечір за давнім звичаєм?", options:["Дві","Дванадцять","Сто"], answer:1,
+          explain:"Дванадцять пісних страв. Їх готують до Святого вечора напередодні Різдва." },
+  /* 14 */ { type:"riddle", q:"Білою ковдрою землю вкриває. Взимку з неба тихо спадає. З нього зліпимо сніговика. Що це?", options:["Дощ","Сніг","Туман"], answer:1,
+          explain:"Це сніг! Колядки співають узимку, коли довкола лежить білий сніг." },
+  /* 15 */ { type:"tf", q:"Колядки співають навесні, коли розквітають квіти.", answer:false,
+          explain:"Це вигадка! Колядки співають узимку, під час різдвяних свят. А навесні співають гаївки." },
+  /* 16 */ { type:"creative", q:"Придумай веселу назву для свого колядницького гуртка. Розкажи її класові або рідним.", btn:"Придумав(ла)!",
+          explain:"Гарна назва! Колядники йшли гуртом, адже разом співати веселіше." },
+  /* 17 */ { type:"move", q:"Ставайте «дзвіночками». Легенько підстрибуйте й гойдайте руками, мов язичками. Скажіть «дзень-дзелень!» 10 разів.", btn:"Продзеленчали!",
+          explain:"Дзвінкий дзвіночок — улюблений звук свята. Не дарма в «Щедрику» чути дзвіночки!" },
+  /* 18 */ { type:"kind", q:"Допоможи сьогодні вдома: прибери іграшки або накрий на стіл.", btn:"Я допоміг(ла)!",
+          explain:"Перед святом у хаті завжди прибирали. Твоя допомога — найкращий подарунок для рідних." },
+  /* 19 */ { type:"quiz", q:"Яка пташка прилітає до господаря у щедрівці «Щедрик»?", options:["Горобчик","Ластівочка","Ворона"], answer:1,
+          explain:"Ластівочка. Вона прилітає й віщує господарю багатий, щасливий рік." },
+  /* 20 */ { type:"riddle", q:"Має язичок, а мовчить. Рухаєш — і він дзвенить. Що це?", options:["Дзвоник","Бубон","Ложка"], answer:0,
+          explain:"Це дзвоник. Його дзвін — частинка різдвяної музики, яку люблять і діти, й дорослі." },
+  /* 21 */ { type:"tf", q:"Господарі дякують колядникам і пригощають їх смаколиками.", answer:true,
+          explain:"Правда! Господарі дарували колядникам пряники, горішки й солодощі, а ще дякували за добрі пісні." },
+  /* 22 */ { type:"creative", q:"Уяви вертеп: маленький театр про Різдво. Вибери, ким би ти хотів(ла) бути, й скажи одну репліку.", btn:"Я зіграв(ла)!",
+          explain:"Вертеп — це давній народний театр. У ньому грають пастушки, ангели та цар Ірод." },
+  /* 23 */ { type:"move", q:"Станьте «сніжинками». Повільно покружляйте, а потім тихо присядьте, ніби сніжинка лягла на землю.", btn:"Ми полетіли!",
+          explain:"Кожна сніжинка неповторна, як і кожна колядка. Тепер ти розрухався(лась) і готовий(а) до свята!" },
+  /* 24 */ { type:"kind", q:"Сьогодні Святий вечір. Обійми когось із рідних і скажи: «Христос народжується!».", btn:"Я привітав(ла)!",
+          explain:"Так вітають одне одного на Різдво, а у відповідь кажуть: «Славімо Його!». Веселих свят!" }
+];
+/* ===================== КІНЕЦЬ СПИСКУ ЗАВДАНЬ ===================== */
+
+/* Шаблон посилання на Google Форму (NAME, DAY, RESULT підставляються в коді) */
+const FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLScYBGN0a0uSQ9mOFYgKobsbzNp2pKAqehAIz8QaVpWbz0vxFQ/viewform?usp=pp_url&entry.151840190=NAME&entry.1332042489=DAY&entry.167113371=RESULT";
+
+const TYPE_LABELS = {
+  quiz:"❓ Вікторина", riddle:"🧩 Загадка", tf:"✅❌ Правда чи вигадка",
+  creative:"🎨 Творче завдання", move:"🤸 Руханка", kind:"💛 Добра справа"
+};
+const KEY = "koliadky-advent-v1";
+const NAME_KEY = "koliadky-advent-name";
+let done = {};
+let results = {};
+let teacher = false;
+let mistakes = 0;
+
+function load(){
+  try{ const s = JSON.parse(localStorage.getItem(KEY)||"{}"); done = s.done||{}; results = s.results||{}; }
+  catch(e){ done={}; results={}; }
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify({done,results})); }catch(e){} }
+
+function getName(){ try{ return localStorage.getItem(NAME_KEY)||""; }catch(e){ return ""; } }
+function setName(v){ try{ localStorage.setItem(NAME_KEY, v); }catch(e){} }
+
+function dateInfo(){ const d=new Date(); return {m:d.getMonth()+1, d:d.getDate()}; }
+function isOpen(n){
+  if(teacher) return true;
+  const t=dateInfo();
+  if(t.m===12) return n<=t.d;
+  if(t.m===1) return true;
+  return false;
+}
+function isToday(n){ const t=dateInfo(); return t.m===12 && t.d===n; }
+
+const $ = id => document.getElementById(id);
+const grid=$("grid"), ov=$("ov"), modal=$("modal");
+
+function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(toast.h); toast.h=setTimeout(()=>t.classList.remove("show"),2400); }
+
+function stars(){ return Object.keys(done).length; }
+function updateStars(){ $("stars").textContent = stars(); }
+
+function buildGrid(){
+  grid.innerHTML="";
+  TASKS.forEach((_,i)=>{
+    const n=i+1, b=document.createElement("button");
+    b.className="win"; b.dataset.n=n;
+    const open=isOpen(n);
+    if(!open) b.classList.add("locked");
+    if(done[n]) b.classList.add("done");
+    if(isToday(n)) b.classList.add("today");
+    b.innerHTML = `<span class="num">${n}</span>`;
+    b.setAttribute("aria-label","Віконце "+n);
+    b.onclick=()=>clickWin(n,b);
+    grid.appendChild(b);
+  });
+  updateStars();
+}
+
+function clickWin(n,el){
+  if(!isOpen(n)){
+    el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake");
+    const t=dateInfo();
+    toast(t.m<12 ? "Календар почнеться 1 грудня 🎄" : "Це віконце відчиниться "+n+" грудня 🎁");
+    return;
+  }
+  openModal(n);
+}
+
+function head(n){
+  return `<div class="mhead"><span class="tag">Віконце ${n} · ${TYPE_LABELS[TASKS[n-1].type]}</span><button class="x" aria-label="Закрити" onclick="closeModal()">✕</button></div>`;
+}
+
+function openModal(n){
+  ov.classList.add("open");
+  if(done[n]){ renderTask(n); return; }
+  modal.innerHTML = head(n) + `<div class="gift"><div class="giftbox" id="gb"><div class="glow"></div><div class="body"></div><div class="lid"></div></div><p style="font-size:18px;font-weight:bold">Торкнись подарунка!</p></div>`;
+  const gb=$("gb"); let opened=false;
+  const go=()=>{ if(opened) return; opened=true; gb.classList.add("open"); confetti(60); setTimeout(()=>renderTask(n),900); };
+  gb.onclick=go;
+}
+
+function closeModal(){ ov.classList.remove("open"); }
+ov.addEventListener("click",e=>{ if(e.target===ov) closeModal(); });
+
+function esc(s){ return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+
+/* Результат, який піде у Google Форму */
+function makeResult(n){
+  const t=TASKS[n-1];
+  let r = "Виконано ⭐ (" + TYPE_LABELS[t.type] + ")";
+  if(t.type==="quiz"||t.type==="riddle"||t.type==="tf"){
+    r += mistakes ? ", помилок: "+mistakes : ", з першої спроби";
+  }
+  return r;
+}
+
+/* Посилання на форму з підстановленими іменем, днем і результатом */
+function formLink(n){
+  const name = ($("pname") ? $("pname").value : getName()).trim();
+  const result = results[n] || "Виконано ⭐";
+  return FORM_URL
+    .replace("NAME", encodeURIComponent(name))
+    .replace("DAY", encodeURIComponent(String(n)))
+    .replace("RESULT", encodeURIComponent(result));
+}
+
+function sendHtml(n){
+  return `<div class="send">
+    <label for="pname">Твоє ім'я</label>
+    <input id="pname" type="text" maxlength="40" autocomplete="given-name" placeholder="Напиши своє ім'я" value="${esc(getName())}">
+    <a class="btn" id="sendlink" href="#" target="_blank" rel="noopener">📨 Надіслати вчителю</a>
+  </div>`;
+}
+
+function bindSend(n){
+  const inp=$("pname"), a=$("sendlink");
+  if(!inp||!a) return;
+  const upd=()=>{ a.href=formLink(n); };
+  inp.addEventListener("input",()=>{ setName(inp.value.trim()); upd(); });
+  a.addEventListener("click",e=>{
+    if(!inp.value.trim()){
+      e.preventDefault(); inp.focus();
+      toast("Спочатку напиши своє ім'я ✏️");
+      return;
+    }
+    upd();
+  });
+  upd();
+}
+
+function renderTask(n){
+  const t=TASKS[n-1];
+  let html = head(n) + `<div class="qtext">${esc(t.q)}</div>`;
+  const already = !!done[n];
+  if(!already) mistakes = 0;
+  let opts=null, correct=null;
+  if(t.type==="quiz"||t.type==="riddle"){ opts=t.options; correct=t.answer; }
+  if(t.type==="tf"){ opts=["Правда ✅","Вигадка ❌"]; correct=t.answer?0:1; }
+
+  if(opts){
+    html += `<div class="opts">` + opts.map((o,i)=>`<button class="opt${already&&i===correct?" ok":""}" data-i="${i}" ${already?"disabled":""}>${esc(o)}</button>`).join("") + `</div><div class="hint" id="hint"></div>`;
+  } else {
+    html += already ? "" : `<button class="btn big" id="doit">${esc(t.btn||"Виконано!")}</button>`;
+  }
+  html += `<div id="after">${already ? afterHtml(n,t,true) : ""}</div>`;
+  modal.innerHTML = html;
+  if(already) bindSend(n);
+
+  if(opts && !already){
+    modal.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+      const i=+b.dataset.i;
+      if(i===correct){
+        modal.querySelectorAll(".opt").forEach(x=>x.disabled=true);
+        b.classList.add("ok"); $("hint").textContent="";
+        finish(n);
+      } else {
+        mistakes++;
+        b.classList.add("bad"); b.disabled=true;
+        $("hint").textContent="Майже! Спробуй ще раз 💪";
+      }
+    });
+  }
+  if(!opts && !already){ $("doit").onclick=()=>{ $("doit").remove(); finish(n); }; }
+}
+
+function afterHtml(n,t,quiet){
+  return `<div class="explain">💡 ${esc(t.explain)}</div>` +
+    `<div class="starwin"><span>⭐</span><br>${quiet?"Зірочку вже зароблено!":"Зірочку зароблено!"}</div>` +
+    sendHtml(n) +
+    `<button class="btn big" onclick="closeModal()">Закрити</button>`;
+}
+
+function finish(n){
+  done[n]=true; results[n]=makeResult(n); save();
+  $("after").innerHTML = afterHtml(n,TASKS[n-1],false);
+  bindSend(n);
+  confetti(140); updateStars(); buildGridKeep();
+  const a=$("after"); setTimeout(()=>a.scrollIntoView({behavior:"smooth",block:"end"}),100);
+  if(stars()===24) setTimeout(()=>{ confetti(300); toast("🎉 Усі 24 зірочки зібрано! Веселих свят!"); },900);
+}
+function buildGridKeep(){ buildGrid(); }
+
+/* Режим учителя */
+$("tbtn").onclick=()=>{
+  teacher=!teacher;
+  document.body.classList.toggle("teacher",teacher);
+  $("tbtn").classList.toggle("on",teacher);
+  $("tbtn").textContent = teacher ? "👩‍🏫 Вимкнути режим учителя" : "👩‍🏫 Режим учителя";
+  buildGrid();
+};
+
+let resetArmed=false, resetTimer=null;
+$("reset").onclick=()=>{
+  const b=$("reset");
+  if(!resetArmed){
+    resetArmed=true; b.textContent="Точно стерти? Натисни ще раз";
+    resetTimer=setTimeout(()=>{ resetArmed=false; b.textContent="Почати спочатку"; },4000);
+    return;
+  }
+  clearTimeout(resetTimer); resetArmed=false; b.textContent="Почати спочатку";
+  done={}; results={}; save(); buildGrid(); closeModal(); toast("Календар очищено");
+};
+
+/* Конфеті */
+const cv=$("conf"), cx=cv.getContext("2d"); let parts=[], raf=null;
+function sizeCv(){ cv.width=innerWidth*devicePixelRatio; cv.height=innerHeight*devicePixelRatio; }
+addEventListener("resize",sizeCv); sizeCv();
+function confetti(n){
+  const colors=["#ffd54a","#d6403f","#2e9e5b","#3b6fd6","#fff","#ff8fc1"];
+  const dpr=devicePixelRatio;
+  for(let i=0;i<n;i++){
+    parts.push({x:cv.width/2+(Math.random()-.5)*cv.width*.3, y:cv.height*.4,
+      vx:(Math.random()-.5)*14*dpr, vy:(-Math.random()*13-4)*dpr,
+      s:(5+Math.random()*7)*dpr, r:Math.random()*6, vr:(Math.random()-.5)*.4,
+      c:colors[(Math.random()*colors.length)|0], life:0});
+  }
+  if(!raf) raf=requestAnimationFrame(tick);
+}
+function tick(){
+  cx.clearRect(0,0,cv.width,cv.height);
+  parts=parts.filter(p=>p.y<cv.height+30 && p.life<240);
+  parts.forEach(p=>{
+    p.vy+=.35*devicePixelRatio; p.x+=p.vx; p.y+=p.vy; p.vx*=.99; p.r+=p.vr; p.life++;
+    cx.save(); cx.translate(p.x,p.y); cx.rotate(p.r); cx.fillStyle=p.c; cx.fillRect(-p.s/2,-p.s/3,p.s,p.s*.6); cx.restore();
+  });
+  raf = parts.length ? requestAnimationFrame(tick) : null;
+}
+
+/* Сніг */
+(function(){
+  const s=$("snow");
+  for(let i=0;i<24;i++){
+    const f=document.createElement("i"); f.textContent=Math.random()>.5?"❄":"•";
+    f.style.left=Math.random()*100+"%";
+    f.style.fontSize=(10+Math.random()*14)+"px";
+    f.style.animationDuration=(8+Math.random()*10)+"s";
+    f.style.animationDelay=(-Math.random()*12)+"s";
+    s.appendChild(f);
+  }
+})();
+
+load(); buildGrid();
+</script>
+</body>
+</html>
